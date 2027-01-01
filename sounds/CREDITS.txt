@@ -1,0 +1,4 @@
+Nonspeech7k (Zenodo record 6967442), CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+Wilhelm scream (CC0) and Yawning_1 (public domain) from Wikimedia Commons.
+All clips were trimmed and levelled.
+Add your own .wav files to any folder here and Bandya will use them.

@@ -1,0 +1,15 @@
+"""The fast model reads what you said and picks what to do. No word lists."""
+import json, urllib.request
+ACTIONS = {
+ 'chat': 'anything else: questions, opinions, small talk, statements, noise', 'left': 'turn or go left', 'right': 'turn or go right', 'up': 'raise the hand/arm, go up', 'down': 'lower it, go down', 'forward': 'come closer, reach forward', 'back': 'move back, lean away',
+ 'open': 'open mouth/claw, let go', 'close': 'close mouth/claw, grab, hold', 'spin': 'twist, rotate, go round', 'wave': 'wave the hand, bye', 'nod': 'nod, say yes', 'shake': 'shake the head, say no', 'point': 'point at me', 'scan': 'look around', 'laugh': 'laugh', 'cry': 'cry', 'angry': 'act angry',
+ 'proud': 'show swag/style, pose', 'shy': 'act shy', 'surprise': 'act surprised', 'think': 'act like thinking', 'facepalm': 'facepalm', 'sneeze': 'sneeze', 'yawn': 'yawn', 'faint': 'act dead, die, do drama', 'tilt': 'tilt the head', 'peek': 'peek at me',
+ 'dance': 'dance, no style named', 'ganpati': 'Ganpati/dhol dance', 'lezim': 'lezim dance', 'bhangra': 'bhangra dance', 'cobra': 'naagin/snake dance', 'disco': 'disco dance', 'highfive': 'high five, give tali', 'fistbump': 'fist bump', 'namaste': 'do namaste/namaskar', 'something': 'do any move, show me something',
+ 'piano': 'play music, a song, a tune or the piano (Happy Birthday, Twinkle Twinkle, Jingle Bells, sa re ga ma)', 'rps': 'play rock paper scissors', 'joke': 'tell a joke', 'time': 'what time is it now', 'see': 'what do you see, how do I look, what am I holding', 'remember': 'remember this fact', 'sleep': 'go to sleep, good night', 'wake': 'wake up', 'stop': 'stop moving, freeze, be quiet, shut up',
+ 'sorry': 'the user says sorry', 'hello': 'just a greeting', 'praise': 'the user praises you', 'insult': 'the user only insults you', 'love': 'the user says they love you'}
+SYS = 'You control a small robot arm called Bandya. The user speaks English, Hindi or Marathi, written by speech recognition, so spelling can be wrong and English words can appear in Devanagari. Pick the ONE action the user is ORDERING right now. Swear words around an order do not matter. If they only talk ABOUT something, or ask a question, it is chat. "you are right", "I am back", "what is up" are chat. Also give a short plain English version of what they said.\nACTIONS\n' + '\n'.join(f'{k}: {v}' for k, v in ACTIONS.items())
+FMT = {'type': 'object', 'properties': {'english': {'type': 'string'}, 'action': {'type': 'string', 'enum': list(ACTIONS)}}, 'required': ['english', 'action']}
+def route(text, url='http://127.0.0.1:11500', model='gemma4:e4b', timeout=4):
+    d = dict(model=model, stream=False, think=False, keep_alive=-1, format=FMT, options=dict(temperature=0, num_predict=70, num_ctx=4096, use_mmap=True), messages=[dict(role='system', content=SYS), dict(role='user', content=text[:300])])
+    j = json.loads(json.loads(urllib.request.urlopen(urllib.request.Request(url + '/api/chat', json.dumps(d).encode(), {'Content-Type': 'application/json'}), timeout=timeout).read())['message']['content'])
+    return j['action'] if j.get('action') in ACTIONS else 'chat', str(j.get('english', '')).strip()[:200]

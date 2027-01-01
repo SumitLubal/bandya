@@ -1,0 +1,21 @@
+# installed by setup.sh
+.venv/
+bin/
+models/*
+!models/so101.urdf
+__pycache__/
+# private: your settings, memories, recordings, keys and logs
+config.json
+config.tmp
+memory.json
+memory.tmp
+phone.key
+phone.host
+clips/**
+!clips/.gitkeep
+logs/*
+!logs/.gitkeep
+phone/*
+!phone/.gitkeep
+!phone/tracks/
+!phone/tracks/dhol/

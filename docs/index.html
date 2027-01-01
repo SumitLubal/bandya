@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bandya, the desk robot with opinions</title>
+<meta name="description" content="Play with Bandya in your browser: a 3D SO-101 robot arm that dances, plays piano, plays rock paper scissors and sulks.">
+<meta property="og:title" content="Bandya, the desk robot with opinions"><meta property="og:description" content="Make him dance, play piano or sulk. Real robot moves, in your browser.">
+<meta property="og:image" content="https://sumitlubal.github.io/bandya/assets/social.jpg"><meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#07382f">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23e4322b'/><path d='M8 7l6 9-4 9M24 7l-6 9 4 9' fill='none' stroke='%23ffb81c' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="preload" href="assets/Baloo2.ttf" as="font" type="font/ttf" crossorigin><link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script></head><body>
+<main id="play">
+<section id="stage" aria-label="Bandya in 3D">
+  <canvas id="c" tabindex="0" aria-label="3D robot arm. Drag to look around."></canvas>
+  <header><h1>Bandya</h1><p>A desk robot with six motors and too many opinions.</p></header>
+  <div id="bubble" role="status" aria-live="polite" hidden></div>
+  <p id="load">Waking him up...</p>
+  <div id="bar"><button id="stop" class="stop">Stop</button><button id="nap">Send to sleep</button><button id="snd" aria-pressed="true">Sound on</button><button id="view">Reset view</button></div>
+</section>
+<aside id="dock">
+  <form id="ask"><label for="q">Tell Bandya what to do</label><div><input id="q" autocomplete="off" placeholder="Dance, play piano, high five..."><button>Say it</button></div></form>
+  <div id="tabs" role="tablist" aria-label="Things to try">
+    <button role="tab" id="t-moves" aria-controls="p-moves" aria-selected="true">Moves</button><button role="tab" id="t-piano" aria-controls="p-piano" aria-selected="false" tabindex="-1">Piano</button><button role="tab" id="t-game" aria-controls="p-game" aria-selected="false" tabindex="-1">Game</button><button role="tab" id="t-drive" aria-controls="p-drive" aria-selected="false" tabindex="-1">Drive</button></div>
+  <div role="tabpanel" id="p-moves" aria-labelledby="t-moves"></div>
+  <div role="tabpanel" id="p-piano" aria-labelledby="t-piano" hidden><p>Pick a song, or press a key and he will reach for it.</p><div id="songs" class="chips"></div><div id="keys"></div></div>
+  <div role="tabpanel" id="p-game" aria-labelledby="t-game" hidden><p>Rock, paper, scissors. Choose yours and he counts to three.</p><div id="rps"><button data-h="rock">Rock</button><button data-h="paper">Paper</button><button data-h="scissors">Scissors</button></div><p id="score">You 0, Bandya 0</p></div>
+  <div role="tabpanel" id="p-drive" aria-labelledby="t-drive" hidden><p>Move each motor yourself. He refuses anything that would hit the table.</p><div id="joints"></div><p id="guard" role="status"></p></div>
+</aside>
+</main>
+<div class="trim" aria-hidden="true"></div>
+<section class="real"><video controls playsinline preload="none" poster="assets/piano-poster.jpg" src="assets/bandya-piano.mp4" aria-label="The real Bandya playing a phone piano with a pen"></video>
+<div><h2>The real one plays a real phone</h2><p>He holds a stylus in his claw and taps the piano app on a phone. The phone reports where every tap landed, so he corrects his aim as he plays.</p><p>Across six songs he hit 292 of 294 notes.</p></div></section>
+<section class="how"><h2>What you just played with</h2>
+<p>The moves and songs above are exported from the same code that runs the real arm, with the same speed limits. The voice and chat here are a small browser version. At home he also has:</p>
+<dl><div><dt>Ears</dt><dd>Whisper turns speech into text, and you can talk over him.</dd></div><div><dt>A brain</dt><dd>A local Gemma model picks a move and writes the comeback.</dd></div><div><dt>Eyes</dt><dd>A webcam finds your face and reads hand signs. Pictures are never saved.</dd></div><div><dt>Self-preservation</dt><dd>He freezes when blocked, rests when hot, and folds down if the app crashes.</dd></div></dl>
+<p>Everything runs on one PC. Nothing goes to the cloud.</p></section>
+<section class="build"><h2>Build your own</h2><p>Bandya is an SO-101, an open-source arm you can 3D print and assemble. You need the arm, a 12 V supply and a Linux PC.</p>
+<p class="cta"><a id="kit" class="btn" hidden rel="sponsored noopener" target="_blank"></a><a class="btn alt" href="https://github.com/SumitLubal/bandya">Get the code</a><a class="btn alt" href="https://github.com/TheRobotStudio/SO-ARM100">Arm parts and print files</a></p></section>
+<footer><strong>Horn OK please</strong><p>Robot model: SO-101 by TheRobotStudio, Apache 2.0, simplified for the web. 3D by three.js, MIT. Font: Baloo 2, OFL.</p></footer>
+<script type="module" src="app.js"></script></body></html>
