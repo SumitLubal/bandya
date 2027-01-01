@@ -23,7 +23,7 @@ const SAY = {
   win: ['You won? You cheated!'], lose: ['I win! Bow to the claw!'], draw: ['Same! Stop copying me.'], piano: ['Silence please! The maestro is here.', 'One finger, full talent. Watch!'],
   sleep: ['Good night. Do not touch my things.'], stop: ['Frozen. Happy now?'], table: ['That is a table, genius.'], huh: ['I know dancing, piano, high fives and drama. Pick one.']
 };
-const GROUPS = { party: 'Dances', feelings: 'Feelings', drama: 'Drama', everyday: 'Everyday', games: 'Hands', orders: 'Simple orders' };
+const GROUPS = { party: 'Dance', feelings: 'Feelings', drama: 'Drama', everyday: 'Gestures', games: 'Hands', orders: 'Directions' };
 const WORDS = [[/sorry|apolog|forgive/, 'sorry'], [/\b(stop|freeze|halt)\b/, 'stop'], [/sleep|good ?night/, 'nap'], [/wake|hello|\bhi\b|\bhey\b/, 'wave'], [/piano|song|music|play something/, 'piano'], [/twinkle/, 'song:twinkle'], [/jingle/, 'song:jingle'], [/birthday/, 'song:birthday'], [/joy/, 'song:ode'], [/canon/, 'song:canon'],
   [/high ?five/, 'highfive'], [/fist/, 'fistbump'], [/scissors|game/, 'game'], [/snake|cobra|naagin/, 'cobra'], [/bhangra/, 'bhangra'], [/lezim/, 'lezim'], [/disco/, 'disco'], [/ganpati|drum|dhol/, 'ganpati'], [/danc/, 'dance'], [/laugh|funny|joke/, 'laugh'], [/cry|sad/, 'cry'], [/die|dead|faint|drama/, 'faint'], [/angry|mad/, 'angry'],
   [/sneeze/, 'sneeze'], [/yawn|tired|bored/, 'yawn'], [/love|cute|handsome|shy/, 'shy'], [/proud|show off|good/, 'proud'], [/surpris|wow/, 'surprise'], [/namaste|bow/, 'namaste'], [/think/, 'think'], [/look around|search/, 'scan'], [/\byes\b|nod/, 'nod'], [/\bno\b|shake/, 'shake'], [/left/, 'left'], [/right/, 'right'], [/forward|reach/, 'forward'], [/back/, 'back'], [/\bup\b/, 'up'], [/down/, 'down'], [/open/, 'open'], [/close/, 'close'], [/spin|twist/, 'spin'], [/stupid|idiot|ugly|bad/, 'cry']];
@@ -38,7 +38,7 @@ function note(f) {      // the same piano tone the real one plays
 }
 let talkEnd = 0, bubT = 0, touched = false;
 function say(cat) {
-  const t = rand(SAY[cat] || SAY.other); $('bubble').textContent = t; $('bubble').hidden = false; clearTimeout(bubT); bubT = setTimeout(() => $('bubble').hidden = true, 2200 + t.length * 45); talkEnd = performance.now() + t.length * 62;
+  const t = rand(SAY[cat] || SAY.other); const el = $('bubble'); el.hidden = true; void el.offsetWidth; el.textContent = t; el.hidden = false; clearTimeout(bubT); bubT = setTimeout(() => $('bubble').hidden = true, 2200 + t.length * 45); talkEnd = performance.now() + t.length * 62;
   if (sound && touched && 'speechSynthesis' in window) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = 'en-IN'; u.pitch = 1.5; u.rate = 1.08; speechSynthesis.speak(u); }
 }
 
@@ -46,40 +46,61 @@ function say(cat) {
 let D, renderer; const canvas = $('c'), scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 60);
 try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); } catch { $('load').textContent = 'Your browser cannot show 3D. The video below shows the real robot.'; throw new Error('no WebGL'); }
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.toneMapping = THREE.ACESFilmicToneMapping;
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .42;
-const sun = new THREE.DirectionalLight('#fff0d0', 2.6); sun.position.set(4, 8, 4); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, far: 20 }); sun.shadow.radius = 5; sun.shadow.normalBias = .02; scene.add(sun);
-const rimA = new THREE.PointLight('#f0558f', 30, 14); rimA.position.set(-3, 4, -3.5); const rimB = new THREE.PointLight('#37b6d6', 22, 14); rimB.position.set(-2, 2.5, 4.5); scene.add(rimA, rimB);
-const ctl = new OrbitControls(cam, canvas); Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: false, minPolarAngle: .5, maxPolarAngle: 1.5 }); canvas.style.touchAction = 'pan-y';
-const home = () => { const w = canvas.clientWidth / canvas.clientHeight; const k = w < .9 ? 1.5 : 1.24; cam.position.set(.9 + 7.6 * k, 2.3 + 1.7 * k, 5.2 * k); ctl.target.set(.9, w < .9 ? 2.45 : 2.3, 0); ctl.update(); };
-function floor() {      // hand-painted truck-art plate
-  const c = document.createElement('canvas'); c.width = c.height = 1536; const x = c.getContext('2d'); x.translate(768, 768);
-  const disc = (r, f) => { x.fillStyle = f; x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill(); };
-  const petals = (n, r, l, w, f, off = 0) => { x.fillStyle = f; for (let i = 0; i < n; i++) { x.save(); x.rotate((i + off) / n * Math.PI * 2); x.beginPath(); x.moveTo(r, 0); x.bezierCurveTo(r + l * .35, -w, r + l * .8, -w * .8, r + l, 0); x.bezierCurveTo(r + l * .8, w * .8, r + l * .35, w, r, 0); x.fill(); x.restore(); } };
-  const dots = (n, r, s, f) => { x.fillStyle = f; for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; x.beginPath(); x.arc(Math.cos(a) * r, Math.sin(a) * r, s, 0, 7); x.fill(); } };
-  disc(766, '#ffb81c'); disc(744, '#d42a24'); dots(72, 712, 13, '#fff3d6'); disc(680, '#07382f'); petals(24, 470, 190, 40, '#f0558f'); petals(24, 470, 130, 22, '#fff3d6'); petals(24, 560, 100, 20, '#37b6d6', .5); disc(462, '#ffb81c'); disc(446, '#0c4d41'); petals(16, 200, 220, 46, '#ffb81c'); petals(16, 210, 150, 24, '#d42a24'); petals(16, 320, 90, 20, '#37b6d6', .5); disc(206, '#d42a24'); disc(188, '#fff3d6');
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.7, .14, 120), [new THREE.MeshStandardMaterial({ color: '#b87d06', roughness: .6 }), new THREE.MeshStandardMaterial({ map: t, roughness: .62 }), new THREE.MeshStandardMaterial({ color: '#07382f' })]); m.position.set(.9, -.07, 0); m.receiveShadow = true; scene.add(m);
-}
-floor();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture; scene.environmentIntensity = .5;
+const sun = new THREE.DirectionalLight('#ffffff', 2.1); sun.position.set(6, 8, 2.5); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 6, bottom: -4, far: 20 }); sun.shadow.radius = 7; sun.shadow.normalBias = .02; scene.add(sun);
+const back = new THREE.DirectionalLight('#ffffff', 2.6); back.position.set(-6, 3.5, -4); const sky = new THREE.HemisphereLight('#ffffff', '#ffffff', 1.1); scene.add(back, sky);
+const ctl = new OrbitControls(cam, canvas); Object.assign(ctl, { enableDamping: true, enablePan: false, enableZoom: false, minPolarAngle: .5, maxPolarAngle: 1.66 }); canvas.style.touchAction = 'pan-y';
+const home = () => { const w = canvas.clientWidth / canvas.clientHeight, k = w < .9 ? 1.5 : 1.5; cam.position.set(.7 + 7.4 * k, 1.5 + rise, 5.4 * k); ctl.target.set(.7, 2.35, 0); ctl.update(); };
 
+// ---- the room: light that follows his mood. Sky, glow, floor near, floor far
+const MOODS = {
+  calm: ['#6fa9d3', '#ffdcb5', '#d9805f', '#f3b08c'], ganpati: ['#f0563f', '#ffd98a', '#b92547', '#ef6a4b'], lezim: ['#1f9c8b', '#f9f2b4', '#0c5f66', '#35ab94'], bhangra: ['#f2a516', '#fff4b5', '#cc5a14', '#f4ae34'], disco: ['#5a2fc2', '#ff9ad5', '#2c1478', '#8a4bd3'],
+  warm: ['#e27f9b', '#ffe6d5', '#b34f78', '#eea0a8'], angry: ['#8e0d12', '#ff6a3d', '#4c0509', '#b81c17'], sulk: ['#22344f', '#7d9dc4', '#111c2f', '#33496a'], cobra: ['#0d6b4a', '#d4f58b', '#053a2c', '#2b8c5a'], sleep: ['#0c1222', '#33476f', '#060a14', '#182238'],
+  piano: ['#2c7fa8', '#e2f6ee', '#164d73', '#6ab0c0'], game: ['#eab308', '#fff8cf', '#c07a06', '#f2cb4b'], drive: ['#98a3b0', '#ffffff', '#6f7b89', '#bcc5cf'], stop: ['#3a3f47', '#c5ccd4', '#23272d', '#565d67']
+};
+const LIGHT = new Set(['calm', 'bhangra', 'warm', 'game', 'drive']), MOOD = { ganpati: 'ganpati', lezim: 'lezim', bhangra: 'bhangra', disco: 'disco', cobra: 'cobra', angry: 'angry', sulk: 'sulk', cry: 'sulk', faint: 'sulk', yawn: 'sulk', facepalm: 'sulk', laugh: 'game', surprise: 'game', shy: 'warm', proud: 'warm', highfive: 'game', fistbump: 'ganpati', peek: 'calm' };
+const hue = ['sky', 'glow', 'near', 'far'], want = { a: new THREE.Color(), b: new THREE.Color() }; let moodNow = '';
+function mood(n) { if (n === moodNow) return; moodNow = n; const m = MOODS[n], s = $('stage'); hue.forEach((h, i) => $('play').style.setProperty('--' + h, m[i])); $('play').dataset.mood = n; $('play').dataset.ink = LIGHT.has(n) ? 'dark' : 'light'; want.a.set(m[1]); want.b.set(m[2]); }
+function feel() { mood(mode === 'frozen' ? 'stop' : mode === 'sleep' && !job ? 'sleep' : sulking ? 'sulk' : job?.name?.startsWith('song:') ? 'piano' : MOOD[job?.name] || (!$('p-piano').hidden ? 'piano' : !$('p-game').hidden ? 'game' : !$('p-drive').hidden ? 'drive' : 'calm')); sky.color.lerp(want.a, .05); back.color.lerp(want.a, .05); sky.groundColor.lerp(want.b, .05); }
+const far = new THREE.Vector3();
+function horizon(h) { cam.getWorldDirection(far); far.y = 0; far.normalize().multiplyScalar(500).add(cam.position); far.project(cam); $('stage').style.setProperty('--hy', ((1 - far.y) / 2 * h).toFixed(1) + 'px'); }
+const ground = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ color: '#0a0612', opacity: .3 })); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+// the light he draws in the air: the real path of the claw
+const TN = 70, tp = [], tg = new THREE.BufferGeometry(), tpos = new Float32Array(TN * 6), tcol = new Float32Array(TN * 8); tg.setAttribute('position', new THREE.BufferAttribute(tpos, 3)); tg.setAttribute('color', new THREE.BufferAttribute(tcol, 4)); { const ix = []; for (let i = 0; i < TN - 1; i++) { const a = i * 2; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } tg.setIndex(ix); }
+const trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); trail.frustumCulled = false; scene.add(trail);
+const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3(); let tt = 0;
+function drawTrail(dt) {
+  tt += dt; if (tt > 1 / 60) { tt = 0; tp.unshift(tipNode.getWorldPosition(new THREE.Vector3())); if (tp.length > TN) tp.pop(); }
+  for (let i = 0; i < TN; i++) { const p = tp[Math.min(i, tp.length - 1)], o = tp[Math.min(i + 1, tp.length - 1)]; if (!p) return; vA.subVectors(o, p); const sp = vA.length(); vB.subVectors(cam.position, p); vC.crossVectors(vA, vB).normalize().multiplyScalar(.034 * (1 - i / TN)); const k = (1 - i / TN) ** 2 * Math.min(1, sp * 22); for (let s = 0; s < 2; s++) { const n = i * 6 + s * 3, d = s ? -1 : 1; tpos[n] = p.x + vC.x * d; tpos[n + 1] = p.y + vC.y * d; tpos[n + 2] = p.z + vC.z * d; const c = i * 8 + s * 4; tcol[c] = tcol[c + 1] = tcol[c + 2] = 1; tcol[c + 3] = k * .9; } }
+  tg.attributes.position.needsUpdate = tg.attributes.color.needsUpdate = true;
+}
 // ---- the robot: real parts, real joints
-const robot = new THREE.Group(); robot.rotation.x = -Math.PI / 2; robot.scale.setScalar(10); scene.add(robot); const rot = []; let tipNode;
+const robot = new THREE.Group(), twin = new THREE.Group(), under = new THREE.Group(); for (const g of [robot, twin]) { g.rotation.x = -Math.PI / 2; g.scale.setScalar(10); } under.scale.y = -1; under.add(twin); scene.add(robot, under); const rot = [], rotB = []; let tipNode;
 const LINKS = ['base_link', 'shoulder_link', 'upper_arm_link', 'lower_arm_link', 'wrist_link', 'gripper_link', 'moving_jaw_so101_v1_link'];
-function rig(gltf) {
-  const mat = { print: new THREE.MeshStandardMaterial({ color: '#f4efe4', roughness: .55 }), servo: new THREE.MeshStandardMaterial({ color: '#17181b', roughness: .42 }), jaw: new THREE.MeshStandardMaterial({ color: '#ff8a1c', roughness: .5 }) }, frames = [robot]; let at = robot;
+function bones(root, rot) {
+  const frames = [root]; let at = root;
   for (let i = 0; i < 5; i++) { const f = new THREE.Group(); f.matrixAutoUpdate = false; f.matrix.set(...D.joints[i].flat()); const r = new THREE.Group(); at.add(f); f.add(r); rot.push(r); frames.push(r); at = r; }
-  const j = new THREE.Group(); j.position.set(.0202, .0188, -.0234); j.rotation.set(1.5708, 0, 0, 'ZYX'); const jr = new THREE.Group(); j.add(jr); at.add(j); rot.push(jr); frames.push(jr);
-  tipNode = new THREE.Group(); tipNode.matrixAutoUpdate = false; tipNode.matrix.set(...D.joints[5].flat()); at.add(tipNode);
+  const j = new THREE.Group(), jr = new THREE.Group(); j.position.set(.0202, .0188, -.0234); j.rotation.set(1.5708, 0, 0, 'ZYX'); j.add(jr); at.add(j); rot.push(jr); frames.push(jr); return frames;
+}
+function rig(gltf) {
+  const mat = { print: new THREE.MeshStandardMaterial({ color: '#f2f1ef', roughness: .42 }), servo: new THREE.MeshStandardMaterial({ color: '#15171a', roughness: .35 }), jaw: new THREE.MeshStandardMaterial({ color: '#ff6f0f', roughness: .4 }) }, A = bones(robot, rot), B = bones(twin, rotB), hide = new THREE.MeshBasicMaterial({ colorWrite: false }), ghost = {};
+  for (const [k, m] of Object.entries(mat)) { const g = ghost[k] = m.clone(); g.transparent = true; g.depthWrite = false; g.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vDeep;').replace('#include <project_vertex>', '#include <project_vertex>\nvDeep = -(modelMatrix * vec4(transformed, 1.)).y;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vDeep;').replace('#include <dithering_fragment>', '#include <dithering_fragment>\ngl_FragColor.a *= .34 * (1. - smoothstep(0., 3.2, vDeep));'); }; }      // the glossy floor: a fading twin
+  tipNode = new THREE.Group(); tipNode.matrixAutoUpdate = false; tipNode.matrix.set(...D.joints[5].flat()); A[5].add(tipNode);
   const ms = []; gltf.scene.traverse(o => o.isMesh && ms.push(o));
-  for (const o of ms) { const n = (o.name.includes('__') ? o.name : o.parent.name), link = LINKS.findIndex(l => n.startsWith(l + '__')); if (link < 0) continue; const m = new THREE.Mesh(toCreasedNormals(o.geometry, .6), n.includes('servo') ? mat.servo : link === 6 ? mat.jaw : mat.print); m.castShadow = m.receiveShadow = true; frames[link].add(m); }
+  for (const o of ms) {
+    const n = o.name.includes('__') ? o.name : o.parent.name, link = LINKS.findIndex(l => n.startsWith(l + '__')); if (link < 0) continue; const k = n.includes('servo') ? 'servo' : link === 6 ? 'jaw' : 'print', g = toCreasedNormals(o.geometry, .6);
+    const m = new THREE.Mesh(g, mat[k]), d = new THREE.Mesh(g, hide), b = new THREE.Mesh(g, ghost[k]); m.castShadow = m.receiveShadow = true; d.renderOrder = -2; b.renderOrder = -1; A[link].add(m); B[link].add(d, b);
+  }
 }
 const M4 = new THREE.Matrix4(), T = new THREE.Matrix4(), RZ = new THREE.Matrix4(), rad = Math.PI / 180;
 function fk(q) { T.identity(); let low = 1e9, p; for (let i = 0; i < 6; i++) { T.multiply(M4.set(...D.joints[i].flat())); p = [T.elements[12] * 1000, T.elements[13] * 1000, T.elements[14] * 1000]; if (i > 1) low = Math.min(low, p[2]); if (i < 5) T.multiply(RZ.makeRotationZ(q[i] * rad)); } return { low, tip: p }; }
-const pose = q => { for (let i = 0; i < 5; i++) rot[i].rotation.z = q[i] * rad; rot[5].rotation.z = (-10 + 1.1 * clamp(q[5], 0, 100)) * rad; };
+const pose = q => { for (const r of [rot, rotB]) { for (let i = 0; i < 5; i++) r[i].rotation.z = q[i] * rad; r[5].rotation.z = (-10 + 1.1 * clamp(q[5], 0, 100)) * rad; } };
 
 // ---- the air piano in front of him
-const piano = new THREE.Group(), keys3 = []; piano.visible = false; robot.add(piano); let pianoUp = 0, pianoOn = false;
+const piano = new THREE.Group(), keys3 = []; piano.visible = false; robot.add(piano); let pianoUp = 0, rise = 0, pianoOn = false;
 function keyShape() { const s = new THREE.Shape(), R = .196, w = 2.3 * rad; s.absarc(-R, 0, R + .035, -w, w, false); s.absarc(-R, 0, R - .05, w, -w, true); s.closePath(); return new THREE.ExtrudeGeometry(s, { depth: .007, bevelEnabled: true, bevelSize: .0008, bevelThickness: .0008, bevelSegments: 2, curveSegments: 6 }); }
-function buildKeys() { D.keys.forEach((q, k) => { const [x, y, z] = fk(q).tip, g = new THREE.Group(), m = new THREE.Mesh(keyShape(), new THREE.MeshStandardMaterial({ color: k % 7 ? '#fff3d6' : '#ffb81c', roughness: .35, emissive: '#f0558f', emissiveIntensity: 0 })); g.rotation.z = Math.atan2(y, x - 38.8); m.position.set(0, 0, -.009); m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(x / 1000, y / 1000, z / 1000); piano.add(g); keys3.push({ m, lit: 0 }); }); }
+function buildKeys() { D.keys.forEach((q, k) => { const [x, y, z] = fk(q).tip, g = new THREE.Group(), m = new THREE.Mesh(keyShape(), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .2, emissive: '#ff5a00', emissiveIntensity: 0 })); g.rotation.z = Math.atan2(y, x - 38.8); m.position.set(0, 0, -.009); m.castShadow = m.receiveShadow = true; g.add(m); g.position.set(x / 1000, y / 1000, z / 1000); piano.add(g); keys3.push({ m, lit: 0 }); }); }
 function hit(k) { keys3[k].lit = 1; note(D.hz_keys[k]); const b = $('keys').children[k]; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 220); }
 
 // ---- motion
@@ -87,7 +108,7 @@ let q, v = [0, 0, 0, 0, 0, 0], mode = 'sleep', job = null, sulking = false, look
 const lerp = (a, b, k) => a.map((x, i) => x + (b[i] - x) * k), sm = k => k * k * (3 - 2 * k);
 function run(path, { hits = [], name = '' } = {}) {
   if (job) job.done(false); const d = Math.max(...path[0].slice(0, 5).map((x, i) => Math.abs(x - q[i]) / D.vmax[i])); mode = 'move'; mark(name);
-  return new Promise(r => job = { path, hits: hits.slice(), t: 0, lead: d > .03 ? Math.max(.25, 1.55 * d) : 0, from: q.slice(), done: ok => { job = null; mark(''); r(ok); } });
+  return new Promise(r => job = { name, path, hits: hits.slice(), t: 0, lead: d > .03 ? Math.max(.25, 1.55 * d) : 0, from: q.slice(), done: ok => { job = null; mark(''); r(ok); } });
 }
 const mark = n => { document.querySelectorAll('[data-m]').forEach(b => b.classList.toggle('on', b.dataset.m === n)); };
 function step(dt) {
@@ -139,8 +160,13 @@ async function driveTo(i, x) {
 function tab(n) { for (const b of $('tabs').children) { const on = b.id === 't-' + n; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; $(b.getAttribute('aria-controls')).hidden = !on; } if (n === 'drive' && q) syncDrive(drive || q); if (n === 'piano') showPiano(true); else if (!job) showPiano(false); }
 
 // ---- buttons
+function cat(g) { for (const b of $('cats').children) b.setAttribute('aria-pressed', b.dataset.g === g); for (const d of $('list').children) d.hidden = d.dataset.g !== g; }
 function build() {
-  for (const [g, title] of Object.entries(GROUPS)) { const h = document.createElement('h3'), d = document.createElement('div'); h.textContent = title; d.className = 'chips'; for (const n of D.groups[g]) { if (n === 'rps_count') continue; const b = document.createElement('button'); b.textContent = D.moves[n].label; b.dataset.m = n; b.onclick = () => order(n); d.append(b); } $('p-moves').append(h, d); }
+  for (const [g, title] of Object.entries(GROUPS)) {
+    const c = document.createElement('button'), d = document.createElement('div'); c.textContent = title; c.dataset.g = g; d.className = 'chips'; d.dataset.g = g; $('cats').append(c); $('list').append(d); c.onclick = () => cat(g);
+    for (const n of D.groups[g]) { if (n === 'rps_count') continue; const b = document.createElement('button'); b.textContent = D.moves[n].label; b.dataset.m = n; b.onclick = () => order(n); d.append(b); }
+  }
+  cat('party');
   for (const [n, s] of Object.entries(D.songs)) { const b = document.createElement('button'); b.textContent = s.label; b.dataset.m = 'song:' + n; b.onclick = () => song(n); $('songs').append(b); }
   D.notes.forEach((n, k) => { const b = document.createElement('button'); b.textContent = n[0]; b.setAttribute('aria-label', 'Play ' + n); b.onclick = () => press(k); $('keys').append(b); });
   JN.forEach((n, i) => { const l = document.createElement('label'), r = document.createElement('input'), o = document.createElement('output'); l.append(n, r, o); r.type = 'range'; r.min = i < 5 ? -D.lim[i] : 0; r.max = i < 5 ? D.lim[i] : 100; r.oninput = () => driveTo(i, +r.value); $('joints').append(l); });
@@ -152,17 +178,17 @@ function build() {
   $('stage').addEventListener('pointermove', e => { const r = canvas.getBoundingClientRect(); look = [clamp((e.clientX - r.left) / r.width * 2 - 1, -1, 1), clamp((e.clientY - r.top) / r.height * 2 - 1, -1, 1)]; lookT = performance.now(); });
 }
 let slow = 0;      // slow device: fewer pixels, no soft shadows
-const P = new THREE.Vector3(); let W0 = 0, H0 = 0, last = 0, seen = true;
+let W0 = 0, H0 = 0, last = 0, seen = true;
 new IntersectionObserver(e => seen = e[0].isIntersecting).observe(canvas);
 function frame(t) {
   requestAnimationFrame(frame); const dt = Math.min(.25, (t - last) / 1000); last = t; if (!seen && !job) return;
   slow = dt > .045 ? slow + 1 : Math.max(0, slow - 1); if (slow > 25 && renderer.getPixelRatio() > .75) { slow = 0; renderer.setPixelRatio(Math.max(.75, renderer.getPixelRatio() * .7)); W0 = -1; if (renderer.getPixelRatio() < 1) sun.castShadow = false; }
-  const w = canvas.clientWidth, h = canvas.clientHeight; if (w !== W0 || h !== H0) { const first = W0 === 0; W0 = w; H0 = h; renderer.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); if (first) home(); }
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (w !== W0 || h !== H0) { const first = W0 === 0; W0 = w; H0 = h; renderer.setSize(w, h, false); cam.aspect = w / h; const over = getComputedStyle($('dock')).position === 'absolute' ? $('dock').offsetHeight + 24 : 0; document.documentElement.style.setProperty('--dock', over + 'px'); cam.setViewOffset(w, h, 0, over / 2, w, h); cam.updateProjectionMatrix(); if (first) home(); }
   for (let s = dt; s > 0; s -= 1 / 60) step(Math.min(s, 1 / 60)); pose(q); ctl.update();
-  pianoUp += ((pianoOn && !$('p-piano').hidden ? 1 : 0) - pianoUp) * Math.min(1, dt * 7); piano.visible = pianoUp > .02; piano.position.z = -.09 * (1 - pianoUp); piano.scale.setScalar(Math.max(.01, .6 + .4 * pianoUp));
-  for (const k of keys3) { k.lit *= Math.exp(-dt * 5); k.m.material.emissiveIntensity = k.lit * 1.6; k.m.position.z = -.009 - .004 * k.lit; }
-  if (!$('bubble').hidden) { rot[4].getWorldPosition(P); P.y += .9; P.project(cam); const b = $('bubble'), x = (P.x + 1) / 2 * w, y = (1 - P.y) / 2 * h, top = w < 620 ? 84 : 10; let bw = b.offsetWidth, bh = b.offsetHeight; const side = y - bh - 14 < top; b.classList.toggle('side', side);
-    if (side) { bw = b.offsetWidth; const r = x + 75 + bw < w - 10; b.style.transform = `translate(${r ? x + 75 : Math.max(10, x - 75 - bw)}px,${Math.max(top, y + 30)}px)`; } else { const l = clamp(x - bw / 2, 10, w - bw - 10); b.style.transform = `translate(${l}px,${Math.min(y - bh - 14, h - bh - 70)}px)`; b.style.setProperty('--tail', clamp(x - l, 24, bw - 24) + 'px'); } }
+  pianoUp += ((pianoOn && !$('p-piano').hidden ? 1 : 0) - pianoUp) * Math.min(1, dt * 7); piano.visible = pianoUp > .02; { const y = 1.9 * pianoUp; cam.position.y += y - rise; rise = y; }      // look down at the keys
+  piano.position.z = -.09 * (1 - pianoUp); piano.scale.setScalar(Math.max(.01, .6 + .4 * pianoUp));
+  for (const k of keys3) { k.lit *= Math.exp(-dt * 5); k.m.material.emissiveIntensity = k.lit * 2.2; k.m.position.z = -.009 - .004 * k.lit; }
+  drawTrail(dt); feel(); horizon(h);
   renderer.render(scene, cam);
 }
 try {

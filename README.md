@@ -4,11 +4,11 @@
 
 **A desk robot with six motors and too many opinions.**
 
-<a href="https://sumitlubal.github.io/bandya/"><img src="docs/media/dance.gif" width="640" alt="Bandya, a white robot arm with an orange claw, dancing on a painted stage"></a>
+<a href="https://sumitlubal.github.io/bandya/"><img src="docs/media/dance.webp" width="840" alt="Bandya, a white robot arm with an orange claw, dancing while the room changes colour"></a>
 
 ### [▶ Play with him in your browser](https://sumitlubal.github.io/bandya/)
 
-Make him dance, play piano, lose at rock paper scissors, or sulk. Nothing to install.
+Make him dance, play piano, lose at rock paper scissors, or sulk. The room changes colour with his mood. Nothing to install.
 
 </div>
 
@@ -20,7 +20,7 @@ Speech, language model, vision and voice all run on your own PC. Nothing goes to
 
 <table><tr>
 <td width="42%"><a href="https://sumitlubal.github.io/bandya/assets/bandya-piano.mp4"><img src="docs/media/piano-real.gif" alt="The real arm tapping a phone piano with a stylus"></a></td>
-<td><img src="docs/media/piano-sim.gif" alt="The simulated arm playing an air piano"><br><br>
+<td><img src="docs/media/piano-sim.webp" alt="The simulated arm playing an air piano"><br><br>
 He holds a stylus and taps the piano app. The phone reports where each tap landed, and he corrects his aim as he plays. Across six songs he hit <b>292 of 294 notes</b>.<br><br>
 <a href="https://sumitlubal.github.io/bandya/assets/bandya-piano.mp4">Watch the video with sound</a></td>
 </tr></table>
@@ -100,8 +100,6 @@ The phone piano in `tools/pen.py` was tuned for one Galaxy S25 Ultra and its S P
 
 - Arm design and 3D model: [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) by TheRobotStudio, Apache 2.0. The web model is a simplified version.
 - Runs on [LeRobot](https://github.com/huggingface/lerobot), [Ollama](https://ollama.com) with Gemma, [faster-whisper](https://github.com/SYSTRAN/faster-whisper), [Kokoro](https://github.com/thewh1teagle/kokoro-onnx), [Piper](https://github.com/rhasspy/piper) and [MediaPipe](https://github.com/google-ai-edge/mediapipe).
-- Browser 3D: [three.js](https://threejs.org), MIT. Font: Baloo 2, SIL Open Font License.
+- Browser 3D: [three.js](https://threejs.org), MIT. Fonts: Saira and Baloo 2, SIL Open Font License.
 - Dhol-tasha recordings: archive.org, CC0. See `phone/tracks/dhol`.
 - Laughs, sobs and sneezes: [Nonspeech7k](https://zenodo.org/records/6967442), CC BY 4.0, trimmed and levelled. See [`sounds/CREDITS.txt`](sounds/CREDITS.txt).
-
-<div align="center"><br><b>Horn OK please</b></div>
